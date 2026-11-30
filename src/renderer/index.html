@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';" />
+  <title>大肥鱼中转站</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-name">大肥鱼中转站</span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-page="status">状态</button>
+      <button class="nav-item" data-page="params">参数</button>
+      <button class="nav-item" data-page="config">配置</button>
+      <button class="nav-item" data-page="logs">日志</button>
+      <button class="nav-item" data-page="memory">记忆</button>
+      <button class="nav-item" data-page="about">关于</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="theme-toggle" id="btn-theme" type="button" title="切换深色 / 浅色">
+        <span id="theme-label">深色</span>
+      </button>
+      <span id="version">v—</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 状态页 -->
+    <section class="page active" id="page-status">
+      <header class="page-head">
+        <div>
+          <h1>状态</h1>
+        </div>
+        <div class="actions"><button class="help-btn" data-help="status" title="说明" aria-label="说明">i</button>
+          <button class="btn primary" id="btn-start">启动服务</button>
+          <button class="btn" id="btn-stop">停止服务</button>
+          <button class="btn ghost" id="btn-check">重新检测</button>
+        </div>
+      </header>
+
+      <div class="hero" id="hero">
+        <div class="dot" id="hero-dot"></div>
+        <div class="hero-title" id="hero-title">服务未启动</div>
+      </div>
+
+      <div class="runtime-meta">
+        <div class="meta-card"><span>端口</span><strong id="hero-port">—</strong></div>
+        <div class="meta-card"><span>版本</span><strong id="hero-version">—</strong></div>
+      </div>
+
+      <div class="alerts" id="alerts">
+        <div class="alert red" id="persona-warn" hidden>
+          <div class="alert-body">
+            <strong id="persona-warn-title">人格降级</strong>
+            <span id="persona-warn-text"></span>
+          </div>
+        </div>
+
+        <div class="alert amber" id="patch-warn" hidden>
+          <div class="alert-body">
+            <strong>记忆原子补丁缺失</strong>
+            <span id="patch-warn-text">插件升级后补丁会丢失，桌宠写的记忆不会生成原子，QQ 侧召回会变差。</span>
+          </div>
+          <button class="btn primary" id="btn-patch-fix">立即修复</button>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>连接</h2>
+      </div>
+
+      <div class="lights">
+        <div class="light" id="light-server">
+          <div class="light-head"><span class="dot"></span><strong>本地服务</strong></div>
+          <div class="light-body">127.0.0.1:8787</div>
+        </div>
+        <div class="light" id="light-hub">
+          <div class="light-head"><span class="dot"></span><strong>记忆库</strong></div>
+          <div class="light-body">未接入</div>
+        </div>
+        <div class="light" id="light-model">
+          <div class="light-head"><span class="dot"></span><strong>上游模型</strong></div>
+          <div class="light-body">未加载</div>
+        </div>
+      </div>
+
+      <details class="panel" id="adv-runtime">
+        <summary><span>运行数据</span></summary>
+        <div class="panel-body">
+          <div class="cards">
+        <div class="card">
+          <div class="card-label">服务地址</div>
+          <div class="card-value mono" id="val-addr">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">人格</div>
+          <div class="card-value" id="val-persona">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">上游模型</div>
+          <div class="card-value mono" id="val-model">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">解释器</div>
+          <div class="card-value mono small" id="val-python">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">服务版本</div>
+          <div class="card-value mono" id="val-version">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">归档</div>
+          <div class="card-value mono" id="val-archive">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">写入队列</div>
+          <div class="card-value" id="val-queue">—</div>
+        </div>
+      </div>
+
+              </div>
+      </details>
+
+      <div class="section-title">
+        <h2>诊断</h2>
+      </div>
+
+      <details class="panel" id="adv-selftest">
+        <summary>
+          <span>连通性自检</span>
+        </summary>
+        <div class="panel-body">
+          <div class="actions">
+            <button class="btn primary" id="btn-selftest" type="button">开始自检</button>
+            <span id="selftest-status" class="field-hint"></span>
+          </div>
+          <ul class="selftest-steps" id="selftest-steps"></ul>
+        </div>
+      </details>
+
+      <details class="panel" id="adv-memory">
+        <summary>
+          <span>记忆体检</span>
+          <em id="memory-summary">归档与记忆库的规模、脏数据</em>
+        </summary>
+        <div class="panel-body">
+          <div class="mem-grid" id="memory-health">
+            <div class="mem-item"><span>归档条数</span><strong id="mem-archive">—</strong></div>
+            <div class="mem-item"><span>记忆文档</span><strong id="mem-docs">—</strong></div>
+            <div class="mem-item"><span>原子</span><strong id="mem-atoms">—</strong></div>
+            <div class="mem-item"><span>图谱节点</span><strong id="mem-nodes">—</strong></div>
+            <div class="mem-item"><span>无关键词</span><strong id="mem-notopics">—</strong></div>
+            <div class="mem-item"><span>旧账 / 死信</span><strong id="mem-legacy">—</strong></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel" id="adv-pipeline">
+        <summary>
+          <span>最近流水线</span>
+          <em id="pipeline-fail">成功时不会显示内容</em>
+        </summary>
+        <div class="panel-body">
+          <ul class="pipeline-list" id="pipeline-list"></ul>
+        </div>
+      </details></section>
+
+
+    <!-- 参数页 -->
+    <section class="page" id="page-params">
+      <header class="page-head">
+        <div>
+          <h1>参数</h1>
+        </div>
+        <div class="actions"><button class="help-btn" data-help="params" title="说明" aria-label="说明">i</button>
+          <button class="btn ghost" id="btn-params-reload">重新检测</button>
+        </div>
+      </header>
+
+      <div id="hub-params" class="param-group"></div>
+
+      <details class="panel" id="plugin-panel">
+        <summary><span>AstrBot 插件</span></summary>
+        <div class="panel-body">
+          <div id="plugin-params"></div>
+          <div class="plugin-add">
+            <button class="btn primary" id="btn-add-plugin" type="button">＋ 添加插件</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 配置页 -->
+    <section class="page" id="page-config">
+      <header class="page-head">
+        <div>
+          <h1>配置</h1>
+        </div>
+        <div class="actions"><button class="help-btn" data-help="config" title="说明" aria-label="说明">i</button>
+          <button class="btn primary" id="btn-save">保存</button>
+          <button class="btn ghost" id="btn-open-logs">打开数据目录</button>
+        </div>
+      </header>
+
+      <div class="path-line">配置文件 <code id="cfg-path">—</code></div>
+
+      <div class="form">
+        <label class="field">
+          <span>服务端口</span>
+          <input type="number" id="cfg-port" min="1024" max="65535" />
+        </label>
+
+        <label class="field">
+          <span>Python 路径</span>
+          <input type="text" id="cfg-python" />
+        </label>
+
+        <label class="field checkbox">
+          <input type="checkbox" id="cfg-autostart" />
+          <span>打开应用时自动启动服务</span>
+        </label>
+      </div>
+
+      <div class="actions" style="margin: 4px 0 16px">
+        <button class="btn" id="btn-export-key" type="button">导出归档密钥</button>
+      </div>
+
+
+
+      <div class="section-title"><h2>MCP</h2></div>
+      <div class="actions">
+        <button class="btn primary" id="btn-mcp-register" type="button">注册到 AstrBot</button>
+        <span class="field-hint" id="mcp-status"></span>
+      </div>
+
+
+      <div class="section-title"><h2>客户端</h2></div>
+      <div class="client-toolbar">
+        <select id="client-auth-mode">
+          <option value="off">不校验 token</option>
+          <option value="optional">有 token 就校验</option>
+          <option value="required">必须带 token</option>
+        </select>
+        <button class="btn" id="btn-client-add" type="button">添加客户端</button>
+        <button class="btn primary" id="btn-clients-save" type="button">保存客户端</button>
+        <span class="field-hint" id="clients-status"></span>
+      </div>
+      <div class="clients-list" id="clients-list"></div>
+
+      <div class="section-title"><h2>归档范围</h2></div>
+      <div class="form">
+        <label class="field">
+          <span>同步范围</span>
+          <select id="cfg-scope-mode">
+            <option value="private_or_whitelist">我的私聊 + 指定群</option>
+            <option value="private_only">只同步我的私聊</option>
+            <option value="all">全部（不推荐）</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>白名单群号</span>
+          <input type="text" id="cfg-whitelist" placeholder="用逗号分隔，例如 123456789, 987654321" />
+        </label>
+        <label class="field checkbox">
+          <input type="checkbox" id="cfg-memory-edit" />
+          <span>允许在「记忆」页删除记忆</span>
+        </label>
+        <div class="actions">
+          <button class="btn primary" id="btn-save-privacy">保存隐私设置</button>
+          <span class="field-hint" id="privacy-status"></span>
+        </div>
+      </div></section>
+
+
+    <!-- 记忆页 -->
+    <section class="page" id="page-memory">
+      <header class="page-head">
+        <div>
+          <h1>记忆</h1>
+        </div>
+        <div class="actions"><button class="help-btn" data-help="memory" title="说明" aria-label="说明">i</button>
+          <button class="btn ghost" id="btn-memory-refresh">刷新</button>
+        </div>
+      </header>
+
+      <div class="mem-stats">
+        <div class="mem-stat"><strong id="mem-stat-total">—</strong><span>全部</span></div>
+        <div class="mem-stat"><strong id="mem-stat-private">—</strong><span>私聊</span></div>
+        <div class="mem-stat"><strong id="mem-stat-group">—</strong><span>群聊</span></div>
+        <div class="mem-stat"><strong id="mem-stat-desktop">—</strong><span>桌面</span></div>
+      </div>
+
+      <div class="mem-toolbar">
+        <input type="search" id="mem-search" placeholder="搜索记忆内容…" />
+        <select id="mem-sort">
+          <option value="new">最新在前</option>
+          <option value="important">重要度优先</option>
+        </select>
+        <select id="mem-range">
+          <option value="all">全部时间</option>
+          <option value="today">今天</option>
+          <option value="yesterday">昨天</option>
+          <option value="week">本周</option>
+          <option value="month">本月</option>
+          <option value="custom">自定义…</option>
+        </select>
+        <span class="mem-custom" id="mem-custom" hidden>
+          <input type="date" id="mem-from" />
+          <input type="date" id="mem-to" />
+        </span>
+        <select id="mem-min">
+          <option value="0">全部重要度</option>
+          <option value="0.6">重要 ≥ 0.6</option>
+          <option value="0.8">重要 ≥ 0.8</option>
+        </select>
+        <label class="mem-toggle"><input type="checkbox" id="mem-show-selftest" /> 自检</label>
+      </div>
+
+      <div class="mem-tabs" id="mem-tabs">
+        <button class="mem-tab active" data-kind="all">全部</button>
+        <button class="mem-tab" data-kind="private">私聊</button>
+        <button class="mem-tab" data-kind="group">群聊</button>
+        <button class="mem-tab" data-kind="desktop">桌面</button>
+      </div>
+
+      <div class="mem-layout">
+        <div class="mem-list-wrap">
+          <div class="mem-list" id="mem-list"></div>
+          <div class="mem-empty" id="mem-empty" hidden>没有匹配的记忆</div>
+          <div class="mem-more"><button class="btn ghost" id="btn-mem-more" hidden>加载更多</button></div>
+        </div>
+
+        <aside class="mem-detail" id="mem-detail" hidden>
+          <div class="mem-detail-head">
+            <span id="mem-detail-id" class="mono"></span>
+            <button class="mem-detail-close" id="mem-detail-close" title="关闭">×</button>
+          </div>
+          <div class="mem-detail-text" id="mem-detail-text"></div>
+          <div class="mem-detail-meta" id="mem-detail-meta"></div>
+          <div class="mem-detail-facts" id="mem-detail-facts"></div>
+          <div class="mem-detail-actions">
+            <button class="btn" id="mem-detail-delete">删除这条</button>
+            <span class="field-hint" id="mem-detail-status"></span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 日志页 -->
+    <section class="page" id="page-logs">
+      <header class="page-head">
+        <div>
+          <h1>日志</h1>
+        </div>
+        <div class="actions"><button class="help-btn" data-help="logs" title="说明" aria-label="说明">i</button>
+          <button class="btn ghost" id="btn-clear">清空</button>
+        </div>
+      </header>
+      <pre class="logs" id="logs"></pre>
+    </section>
+
+    <!-- 关于页 -->
+    <section class="page" id="page-about">
+      <header class="page-head">
+        <div>
+          <h1>关于</h1>
+        </div>
+        <div class="actions"><button class="help-btn" data-help="about" title="说明" aria-label="说明">i</button></div>
+      </header>
+
+      <div class="about-block">
+        <h2>简介</h2>
+        <p>一个本地运行的中转服务，让 <strong>聊天机器人</strong> 和 <strong>桌面宠物</strong> 共享同一套人格与记忆。</p>
+        <p>它在两者和模型之间做三件事：注入人格、检索记忆、把新对话存回记忆库。</p>
+      </div>
+
+      <div class="about-block">
+        <h2>解决的问题</h2>
+        <table class="about-table">
+          <tr><th>没有它</th><th>有它</th></tr>
+          <tr><td>QQ 里记得你，桌面上不记得</td><td>两边共享同一份记忆</td></tr>
+          <tr><td>桌宠退出就清空历史</td><td>说过的话被提炼成长期记忆</td></tr>
+          <tr><td>人格散落在各处</td><td>人格只有一份，实时同步</td></tr>
+          <tr><td>换模型要改多处配置</td><td>只改中转站一处</td></tr>
+        </table>
+      </div>
+
+      <div class="about-block">
+        <h2>原理</h2>
+        <pre class="about-flow">你说话
+  ↓
+中转站 ──→ 检索记忆库（相关记忆）
+       ──→ 检索知识库（可选）
+  ↓
+人格 + 记忆 + 你的话 → 模型
+  ↓
+回复（流式回传）
+  ↓
+后台：原文归档 → 提炼要点 → 写回记忆库</pre>
+      </div>
+
+      <div class="about-block">
+        <h2>版本</h2>
+        <p><span class="about-ver" id="about-version">v—</span> · 服务端 <span id="about-sidecar">—</span></p>
+        <ul class="about-list">
+          <li>人格注入、记忆召回、记忆写回、原文归档</li>
+          <li>人格四层兜底：数据库 → 缓存 → 精简版 → 内置</li>
+          <li>写入队列：崩溃重启自动补写</li>
+          <li>知识库检索、参数调整、连通性自检</li>
+          <li>深色 / 浅色主题</li>
+        </ul>
+      </div>
+
+      <div class="about-block">
+        <h2>计划</h2>
+        <ul class="about-list">
+          <li><strong>v1.1</strong> 记忆浏览与编辑、隐私白名单</li>
+          <li><strong>v1.2</strong> MCP 输出（让其他 AI 工具读同一份记忆）</li>
+          <li><strong>v2.0</strong> 多协议端支持（NapCat / Lagrange / LLOneBot）</li>
+        </ul>
+      </div>
+
+      <div class="about-block">
+        <h2>依赖</h2>
+        <ul class="about-list">
+          <li>AstrBot — 机器人框架（AGPL-3.0）</li>
+          <li>LivingMemory — 记忆引擎（AGPL-3.0）</li>
+          <li>AIRI — 桌面宠物（MIT）</li>
+          <li>版本号仅代表验证过的组合，实际以安装为准</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="help-modal" id="help-modal" hidden>
+      <div class="help-card">
+        <div class="help-head">
+          <h2 id="help-title">说明</h2>
+          <button class="help-close" id="help-close" aria-label="关闭">×</button>
+        </div>
+        <div class="help-body" id="help-body"></div>
+      </div>
+    </div>
+    <div class="toast-stack" id="toast-stack"></div>
+  </main>
+
+  <script src="renderer.js"></script>
+  <script src="params.js"></script>
+</body>
+</html>
