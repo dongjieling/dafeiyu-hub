@@ -65,8 +65,12 @@
 | 文件 | 大小 | 链接 |
 |---|---|---|
 | `dafeiyu-hub-1.6.2-portable.exe` | 105.3 MB | [下载](https://github.com/dongjieling/dafeiyu-hub/releases/download/v1.6.2/dafeiyu-hub-1.6.2-portable.exe) |
+| `dafeiyu-hub-1.6.2-oneclick-upgrade.zip` | 105.4 MB | [下载](https://github.com/dongjieling/dafeiyu-hub/releases/download/v1.6.2/dafeiyu-hub-1.6.2-oneclick-upgrade.zip) |
 
 或在 [Releases 页面](https://github.com/dongjieling/dafeiyu-hub/releases) 选择版本下载。
+
+> 一键升级包适合已经装过旧版的电脑：解压后双击 `一键升级.bat`，会自动退出旧版、备份旧程序、补齐 `resources\sidecar` 并启动。首次安装直接用上面的便携版。
+> 一键升级包 SHA256：`203dced71ae3096910389a389a750f3594f5df2e8e4c547d3644b36b48d75d4e`
 
 **放到普通目录**（如 `D:\大肥鱼中转站\`），不要放受限目录，双击运行。
 
@@ -154,7 +158,7 @@ src/
 └── assets/             图标
 ```
 
-## 文档
+## 更多文档
 
 - [安装](docs/安装-中转站.md) · [使用说明](docs/使用说明.md)
 - [MCP 接入](docs/MCP-接入.md) · [配置迁移](docs/配置迁移.md)
